@@ -1,3 +1,5 @@
+**Idiomas:** [Português](README.pt.md)
+
 [![arckhe-claudex — ARCKHÉ AI](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-claudex/)
 
 <h1 align="center">claudex</h1>
