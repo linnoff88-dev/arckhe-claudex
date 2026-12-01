@@ -24,7 +24,7 @@
 <p align="center">
   <a href="https://www.skool.com/earlyaidopters/about"><img src="https://img.shields.io/badge/Community-Early%20AI--dopters-000000?style=for-the-badge&logoColor=white" alt="Early AI-dopters"/></a>
   <a href="https://github.com/promptadvisers/claudex"><img src="https://img.shields.io/badge/Source-GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/></a>
-  <a href="https://github.com/promptadvisers/claudex/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-3DA639?style=for-the-badge" alt="MIT"/></a>
+  <a href="https://github.com/promptadvisers/arckhe-claudex/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-3DA639?style=for-the-badge" alt="MIT"/></a>
 </p>
 
 ---
@@ -66,7 +66,7 @@ $ /claudex:plan add expiry dates to my links
   LGTM. Plan locked.
 
   Plan: PLAN.md
-  Log:  .claude/claudex/<id>.log
+  Log:  .claude/arckhe-claudex/<id>.log
 ```
 
 You typed one command. You watched three different reviewer personas grill the plan from three different angles until there was nothing left to grill. You walked away with a vetted plan. You did not touch the keyboard between the first command and the final output.
@@ -184,7 +184,7 @@ ln -s ~/claudex .claude/plugins/claudex
 That runs the preflight check inside Claude Code. If anything is red, fix it before running a real loop. The same diagnostic also runs as a shell script:
 
 ```bash
-bash .claude/plugins/claudex/scripts/doctor.sh
+bash .claude/plugins/arckhe-claudex/scripts/doctor.sh
 ```
 
 ## Try it
@@ -222,7 +222,7 @@ Stop hook fires → check signal:
    - else                  → increment round, rotate persona, BLOCK with new round
 ```
 
-The Stop hook is fail-open everywhere. Any error returns `{"decision":"approve"}` so the user can never get trapped. Read [`docs/ARCHITECTURE.md`](plugins/claudex/docs/ARCHITECTURE.md) for the full breakdown.
+The Stop hook is fail-open everywhere. Any error returns `{"decision":"approve"}` so the user can never get trapped. Read [`docs/ARCHITECTURE.md`](plugins/arckhe-claudex/docs/ARCHITECTURE.md) for the full breakdown.
 
 ## Configuration
 
@@ -239,12 +239,12 @@ Each plan-mode round is one full Codex review of `PLAN.md`. In practice that's ~
 
 ## Safety
 
-The plugin is designed to fail open everywhere. You can never get trapped in a broken loop. See [`docs/SAFETY.md`](plugins/claudex/docs/SAFETY.md) for the complete list of what claudex does and does NOT do.
+The plugin is designed to fail open everywhere. You can never get trapped in a broken loop. See [`docs/SAFETY.md`](plugins/arckhe-claudex/docs/SAFETY.md) for the complete list of what claudex does and does NOT do.
 
 Highlights:
 
 - Hook fails open on every error (ERR trap installed at the top)
-- Plan mode only writes to `PLAN.md` and `.claude/claudex/`
+- Plan mode only writes to `PLAN.md` and `.claude/arckhe-claudex/`
 - **Review mode v1 is read-only.** It does NOT edit your code
 - Concurrent loops detected and refused (phase-based, not file-presence)
 - Stale loops auto-cleaned after 15 min
@@ -253,21 +253,21 @@ Highlights:
 
 ## Documentation
 
-- [`docs/ARCHITECTURE.md`](plugins/claudex/docs/ARCHITECTURE.md). Full technical walkthrough. Loop lifecycle, state machine, fail-open patterns.
-- [`docs/SAFETY.md`](plugins/claudex/docs/SAFETY.md). Explicit guarantees and non-guarantees. Read before installing.
-- [`docs/V2_DESIGN.md`](plugins/claudex/docs/V2_DESIGN.md). Design for v2 auto-apply review mode (not built in v1).
+- [`docs/ARCHITECTURE.md`](plugins/arckhe-claudex/docs/ARCHITECTURE.md). Full technical walkthrough. Loop lifecycle, state machine, fail-open patterns.
+- [`docs/SAFETY.md`](plugins/arckhe-claudex/docs/SAFETY.md). Explicit guarantees and non-guarantees. Read before installing.
+- [`docs/V2_DESIGN.md`](plugins/arckhe-claudex/docs/V2_DESIGN.md). Design for v2 auto-apply review mode (not built in v1).
 
 ## Tests
 
 ```bash
 # Phase 0: confirm platform behaviors work on your machine (50 checks)
-bash plugins/claudex/tests/platform-validation.sh
+bash plugins/arckhe-claudex/tests/platform-validation.sh
 
 # Smoke test: simulate full lifecycle without invoking Codex (60 checks)
-bash plugins/claudex/tests/smoke-test.sh
+bash plugins/arckhe-claudex/tests/smoke-test.sh
 
 # Synthetic E2E: real Codex calls against a throwaway repo (19 checks, costs a few cents in tokens)
-bash plugins/claudex/tests/synthetic-e2e.sh
+bash plugins/arckhe-claudex/tests/synthetic-e2e.sh
 ```
 
 All three should pass before trusting claudex on a real project.
@@ -277,7 +277,7 @@ All three should pass before trusting claudex on a real project.
 ```
 claudex/
 ├── .claude-plugin/marketplace.json   # Marketplace manifest
-├── plugins/claudex/
+├── plugins/arckhe-claudex/
 │   ├── .claude-plugin/plugin.json    # Plugin manifest
 │   ├── commands/
 │   │   ├── plan.md                   # /claudex:plan (with interview)
@@ -310,7 +310,7 @@ claudex/
 ## Troubleshooting
 
 **`/claudex` doesn't show up in my slash command list.**
-You either skipped `/reload-plugins` after dropping the plugin in, or the plugin folder isn't where Claude Code expects it. Confirm `.claude/plugins/claudex/.claude-plugin/plugin.json` exists. Then run `/reload-plugins`.
+You either skipped `/reload-plugins` after dropping the plugin in, or the plugin folder isn't where Claude Code expects it. Confirm `.claude/plugins/arckhe-claudex/.claude-plugin/plugin.json` exists. Then run `/reload-plugins`.
 
 **`codex exec` errors out with "auth required" or similar.**
 Run `codex login` in a regular terminal. It opens a browser. Sign in with your ChatGPT account (Plus or higher).
@@ -319,13 +319,13 @@ Run `codex login` in a regular terminal. It opens a browser. Sign in with your C
 Doctor names the failing check explicitly. Common ones: `codex` not in PATH (install the CLI), state directory not writable (check permissions), plugin file missing (re-clone or `/reload-plugins`).
 
 **The hook fires but Claude doesn't continue the loop.**
-Check `.claude/claudex/log` for ERR-trap entries. Most likely cause: the runner script printed an error from the Codex CLI. Run `bash .claude/claudex/<id>-runner.sh` manually to see what Codex said.
+Check `.claude/arckhe-claudex/log` for ERR-trap entries. Most likely cause: the runner script printed an error from the Codex CLI. Run `bash .claude/arckhe-claudex/<id>-runner.sh` manually to see what Codex said.
 
 **A loop is stuck and `/claudex:cancel` didn't help.**
 Use `/claudex:rollback` to nuke all state files. Then start a fresh loop.
 
 **I want to debug what the hook is doing.**
-Set `CLAUDEX_VERBOSE=1` in your environment before invoking `/claudex`. Logs will be more detailed in `.claude/claudex/log`.
+Set `CLAUDEX_VERBOSE=1` in your environment before invoking `/claudex`. Logs will be more detailed in `.claude/arckhe-claudex/log`.
 
 ## License
 

@@ -14,11 +14,11 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/rollback-loop.sh"
 ```
 
 This removes:
-- Every `.state` file under `.claude/claudex/`
+- Every `.state` file under `.claude/arckhe-claudex/`
 - Every `.lock` file
 - Every `-runner.sh` and `-prompt.txt`
 
-The log file (`.claude/claudex/log`) is preserved so you can debug what happened.
+The log file (`.claude/arckhe-claudex/log`) is preserved so you can debug what happened.
 
 Use this if `/claudex:cancel` did not work, or if claudex is reporting a stale concurrent loop that you cannot find.
 

@@ -61,7 +61,7 @@ USER: /claudex:plan add expiry dates
 
 ## The state file
 
-State lives at `.claude/claudex/<review_id>.state`. YAML frontmatter format:
+State lives at `.claude/arckhe-claudex/<review_id>.state`. YAML frontmatter format:
 
 ```yaml
 mode: plan
@@ -127,7 +127,7 @@ Review mode is simpler in v1:
 
 ## The runner script
 
-When the hook decides BLOCK, it writes a runner script to `.claude/claudex/<review_id>-runner.sh`. The script is a self-contained shell command that invokes the Codex CLI with a prompt embedded inline.
+When the hook decides BLOCK, it writes a runner script to `.claude/arckhe-claudex/<review_id>-runner.sh`. The script is a self-contained shell command that invokes the Codex CLI with a prompt embedded inline.
 
 The hook tells Claude in its BLOCK reason to run that runner script. Claude executes via the Bash tool. Codex output streams to the user's terminal in real time.
 
@@ -149,7 +149,7 @@ This is just a state machine using the file system as a synchronization channel.
 
 To keep the plugin safe and predictable, the hook explicitly does not:
 
-- Edit any user code outside of `.claude/claudex/`
+- Edit any user code outside of `.claude/arckhe-claudex/`
 - Auto-apply Codex findings (review mode is read-only in v1)
 - Time out without allowing exit
 - Trap on missing dependencies

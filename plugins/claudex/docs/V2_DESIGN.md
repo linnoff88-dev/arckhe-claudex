@@ -28,7 +28,7 @@ USER: /claudex:review --apply
               ▼
   For each fix Claude applies:
     │
-    ├─ snapshot the file before editing → .claude/claudex/<id>-snapshots/<file>
+    ├─ snapshot the file before editing → .claude/arckhe-claudex/<id>-snapshots/<file>
     ├─ apply the fix
     ├─ git commit on the isolated branch with a clear message
     └─ record the commit SHA in a manifest
@@ -64,7 +64,7 @@ commits_applied:       # NEW: array of SHA + file path pairs
   - sha: abc1234
     path: src/api/transactions.ts
     rationale: "fix timezone parsing"
-snapshot_dir: .claude/claudex/20260426-094523-a3f7c2-snapshots
+snapshot_dir: .claude/arckhe-claudex/20260426-094523-a3f7c2-snapshots
 ```
 
 ## New commands in v2

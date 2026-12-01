@@ -59,12 +59,12 @@ output=$(bash "$START" plan "test feature: a small URL shortener with expiry" 2>
 echo "$output" > /tmp/claudex-smoke-output.txt
 check "start-loop produces output" test -n "$output"
 check "output mentions plan mode" bash -c "echo \"$output\" | grep -q 'plan mode'"
-check "state file created" bash -c "ls .claude/claudex/*.state 2>/dev/null | grep -q ."
-REVIEW_ID=$(ls .claude/claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
+check "state file created" bash -c "ls .claude/arckhe-claudex/*.state 2>/dev/null | grep -q ."
+REVIEW_ID=$(ls .claude/arckhe-claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
 check "review_id extracted" test -n "$REVIEW_ID"
 
 # Read state.
-STATE_FILE=".claude/claudex/$REVIEW_ID.state"
+STATE_FILE=".claude/arckhe-claudex/$REVIEW_ID.state"
 phase=$(grep '^phase:' "$STATE_FILE" | sed 's/^phase: //')
 check "initial phase is drafting" test "$phase" = "drafting"
 
@@ -86,7 +86,7 @@ check "hook returns block (run runner)" grep -q block "$HOOK_OUT_FILE"
 check "phase transitioned to reviewing" bash -c '[ "$(grep ^phase: '"$STATE_FILE"' | sed s/^phase:.*//)" != "drafting" ]'
 new_phase=$(grep '^phase:' "$STATE_FILE" | sed 's/^phase: //')
 check "phase is now reviewing" test "$new_phase" = "reviewing"
-check "runner script written" test -f ".claude/claudex/$REVIEW_ID-runner.sh"
+check "runner script written" test -f ".claude/arckhe-claudex/$REVIEW_ID-runner.sh"
 
 section "5. Hook with phase=reviewing and no done signal (round increment)"
 echo '{}' | bash "$HOOK" 2>/dev/null > "$HOOK_OUT_FILE"
@@ -119,26 +119,26 @@ section "8. Cancel-loop"
 bash "$ROLLBACK" >/dev/null 2>&1
 bash "$START" plan "another test" >/dev/null 2>&1
 bash "$CANCEL" >/dev/null 2>&1
-NEW_ID=$(ls .claude/claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
-NEW_STATE=".claude/claudex/$NEW_ID.state"
+NEW_ID=$(ls .claude/arckhe-claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
+NEW_STATE=".claude/arckhe-claudex/$NEW_ID.state"
 cancelled_phase=$(grep '^phase:' "$NEW_STATE" 2>/dev/null | sed 's/^phase: //')
 check "cancel set phase=cancelled" test "$cancelled_phase" = "cancelled"
 
 section "9. Rollback wipes state"
 bash "$ROLLBACK" >/dev/null 2>&1
-remaining=$(ls .claude/claudex/*.state 2>/dev/null | wc -l | tr -d ' ')
+remaining=$(ls .claude/arckhe-claudex/*.state 2>/dev/null | wc -l | tr -d ' ')
 check "rollback removed all state files" test "$remaining" = "0"
-check "log file preserved" test -f ".claude/claudex/log"
+check "log file preserved" test -f ".claude/arckhe-claudex/log"
 
 section "10. Review mode E2E"
 bash "$START" review >/dev/null 2>&1
-NEW_ID=$(ls .claude/claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
-NEW_STATE=".claude/claudex/$NEW_ID.state"
+NEW_ID=$(ls .claude/arckhe-claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
+NEW_STATE=".claude/arckhe-claudex/$NEW_ID.state"
 review_phase=$(grep '^phase:' "$NEW_STATE" | sed 's/^phase: //')
 check "review mode initial phase=reviewing" test "$review_phase" = "reviewing"
 hook_out=$(echo '{}' | bash "$HOOK" 2>/dev/null)
 check "review mode hook returns block" bash -c "echo '$hook_out' | grep -q block"
-check "review mode runner created" test -f ".claude/claudex/$NEW_ID-runner.sh"
+check "review mode runner created" test -f ".claude/arckhe-claudex/$NEW_ID-runner.sh"
 
 bash "$ROLLBACK" >/dev/null 2>&1
 
@@ -146,7 +146,7 @@ section "11. P1 fix - runner script uses quoted PROMPTEOF"
 bash "$START" plan "topic with safe metachars" >/dev/null 2>&1
 echo "# plan" > PLAN.md
 echo '{}' | bash "$HOOK" >/dev/null 2>&1
-RUNNER_FILE=$(ls .claude/claudex/*-runner.sh 2>/dev/null | head -1)
+RUNNER_FILE=$(ls .claude/arckhe-claudex/*-runner.sh 2>/dev/null | head -1)
 check "runner file exists" test -f "$RUNNER_FILE"
 check "PROMPTEOF is single-quoted" grep -q "<<'PROMPTEOF'" "$RUNNER_FILE"
 check "no unquoted PROMPTEOF" bash -c "! grep -E '<<PROMPTEOF\$' '$RUNNER_FILE'"
@@ -157,13 +157,13 @@ section "12. P2 fix - back-to-back loops after completion"
 bash "$START" plan "first loop" >/dev/null 2>&1
 echo "# plan" > PLAN.md
 echo '{}' | bash "$HOOK" >/dev/null 2>&1   # drafting -> reviewing, writes runner
-FIRST_ID=$(ls .claude/claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
+FIRST_ID=$(ls .claude/arckhe-claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
 bash "$MARK_DONE" "$FIRST_ID" >/dev/null 2>&1
 echo '{}' | bash "$HOOK" >/dev/null 2>&1   # reviewing -> summarizing, BLOCK with summary
 echo '{}' | bash "$HOOK" >/dev/null 2>&1   # summarizing -> done, cleans up lockfile + runner
 # Lockfile should now be gone, state file remains
-check "lockfile removed after completion" bash -c "! test -f .claude/claudex/$FIRST_ID.lock"
-check "state file kept for audit" test -f ".claude/claudex/$FIRST_ID.state"
+check "lockfile removed after completion" bash -c "! test -f .claude/arckhe-claudex/$FIRST_ID.lock"
+check "state file kept for audit" test -f ".claude/arckhe-claudex/$FIRST_ID.state"
 # Now try a second loop
 output=$(bash "$START" plan "second loop" 2>&1)
 check "second loop accepted (not refused)" bash -c "echo '$output' | grep -qi 'plan mode initialized'"
@@ -182,7 +182,7 @@ bash "$ROLLBACK" >/dev/null 2>&1
 section "14. P2 fix - terminal-phase state files do not block new loops"
 mkdir -p .claude/claudex
 # Plant a state file in terminal phase (mimics a completed loop preserved for audit)
-cat > .claude/claudex/20200101-000000-aaaaaa.state <<'STATEEOF'
+cat > .claude/arckhe-claudex/20200101-000000-aaaaaa.state <<'STATEEOF'
 mode: plan
 phase: done
 topic: "old completed loop"
@@ -191,15 +191,15 @@ max_rounds: 5
 STATEEOF
 output=$(bash "$START" plan "fresh loop past terminal" 2>&1)
 check "fresh loop accepted past done state" bash -c "echo '$output' | grep -qi 'plan mode initialized'"
-check "old state file preserved for audit" test -f .claude/claudex/20200101-000000-aaaaaa.state
+check "old state file preserved for audit" test -f .claude/arckhe-claudex/20200101-000000-aaaaaa.state
 
 bash "$ROLLBACK" >/dev/null 2>&1
 
 section "15. --rounds N flag overrides default"
 output=$(bash "$START" plan --rounds 3 "tight loop" 2>&1)
 check "--rounds accepted" bash -c "echo '$output' | grep -qi 'plan mode initialized'"
-NEW_ID=$(ls .claude/claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
-NEW_STATE=".claude/claudex/$NEW_ID.state"
+NEW_ID=$(ls .claude/arckhe-claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
+NEW_STATE=".claude/arckhe-claudex/$NEW_ID.state"
 state_max=$(grep '^max_rounds:' "$NEW_STATE" | sed 's/^max_rounds: //')
 check "max_rounds set to 3 in state" test "$state_max" = "3"
 
@@ -207,8 +207,8 @@ bash "$ROLLBACK" >/dev/null 2>&1
 
 section "16. --rounds with =N syntax also works"
 output=$(bash "$START" plan --rounds=2 "even tighter loop" 2>&1)
-NEW_ID=$(ls .claude/claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
-NEW_STATE=".claude/claudex/$NEW_ID.state"
+NEW_ID=$(ls .claude/arckhe-claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
+NEW_STATE=".claude/arckhe-claudex/$NEW_ID.state"
 state_max=$(grep '^max_rounds:' "$NEW_STATE" | sed 's/^max_rounds: //')
 check "max_rounds=2 set via equals syntax" test "$state_max" = "2"
 
@@ -226,7 +226,7 @@ section "18. --from-draft requires existing PLAN.md"
 rm -f PLAN.md
 output=$(bash "$START" plan --from-draft "draft topic" 2>&1)
 check "--from-draft errors when PLAN.md missing" bash -c "echo '$output' | grep -qi 'PLAN.md to exist'"
-check "no state file created on --from-draft error" bash -c "[ -z \"$(ls .claude/claudex/*.state 2>/dev/null)\" ]"
+check "no state file created on --from-draft error" bash -c "[ -z \"$(ls .claude/arckhe-claudex/*.state 2>/dev/null)\" ]"
 
 section "19. --from-draft works when PLAN.md exists"
 echo "# existing plan
@@ -235,8 +235,8 @@ echo "# existing plan
 output=$(bash "$START" plan --from-draft "topic for from-draft" 2>&1)
 check "--from-draft accepted" bash -c "echo '$output' | grep -qi 'plan mode initialized'"
 check "output mentions from-draft source" bash -c "echo '$output' | grep -qi 'existing PLAN.md'"
-NEW_ID=$(ls .claude/claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
-NEW_STATE=".claude/claudex/$NEW_ID.state"
+NEW_ID=$(ls .claude/arckhe-claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
+NEW_STATE=".claude/arckhe-claudex/$NEW_ID.state"
 fd_field=$(grep '^from_draft:' "$NEW_STATE" | sed 's/^from_draft: //')
 check "from_draft=true in state" test "$fd_field" = "true"
 
@@ -255,8 +255,8 @@ section "21. Combined --rounds and --from-draft"
 echo "# plan" > PLAN.md
 output=$(bash "$START" plan --rounds 4 --from-draft "combined flags" 2>&1)
 check "combined flags accepted" bash -c "echo '$output' | grep -qi 'plan mode initialized'"
-NEW_ID=$(ls .claude/claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
-NEW_STATE=".claude/claudex/$NEW_ID.state"
+NEW_ID=$(ls .claude/arckhe-claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
+NEW_STATE=".claude/arckhe-claudex/$NEW_ID.state"
 state_max=$(grep '^max_rounds:' "$NEW_STATE" | sed 's/^max_rounds: //')
 fd_field=$(grep '^from_draft:' "$NEW_STATE" | sed 's/^from_draft: //')
 check "max_rounds=4 set" test "$state_max" = "4"
@@ -267,8 +267,8 @@ bash "$ROLLBACK" >/dev/null 2>&1
 
 section "22. New state fields: started_at_epoch and interview_used"
 bash "$START" plan "epoch test" >/dev/null 2>&1
-NEW_ID=$(ls .claude/claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
-NEW_STATE=".claude/claudex/$NEW_ID.state"
+NEW_ID=$(ls .claude/arckhe-claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
+NEW_STATE=".claude/arckhe-claudex/$NEW_ID.state"
 check "started_at_epoch field present" grep -qE '^started_at_epoch:' "$NEW_STATE"
 epoch_val=$(grep '^started_at_epoch:' "$NEW_STATE" | sed 's/^started_at_epoch: //')
 check "started_at_epoch is numeric" bash -c "echo '$epoch_val' | grep -qE '^[0-9]+$'"
@@ -286,8 +286,8 @@ bash "$ROLLBACK" >/dev/null 2>&1
 
 section "24. --interviewed flag records interview_used=true"
 bash "$START" plan --interviewed "interviewed topic with details" >/dev/null 2>&1
-NEW_ID=$(ls .claude/claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
-NEW_STATE=".claude/claudex/$NEW_ID.state"
+NEW_ID=$(ls .claude/arckhe-claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
+NEW_STATE=".claude/arckhe-claudex/$NEW_ID.state"
 iu_val=$(grep '^interview_used:' "$NEW_STATE" | sed 's/^interview_used: //')
 check "interview_used=true recorded" test "$iu_val" = "true"
 
@@ -297,18 +297,18 @@ section "25. Persona rotates per round in runner script"
 bash "$START" plan "persona test topic" >/dev/null 2>&1
 echo "# plan" > PLAN.md
 echo '{}' | bash "$HOOK" >/dev/null 2>&1   # round 1: senior engineer
-RUNNER_FILE=$(ls .claude/claudex/*-runner.sh 2>/dev/null | head -1)
+RUNNER_FILE=$(ls .claude/arckhe-claudex/*-runner.sh 2>/dev/null | head -1)
 check "round 1 runner mentions senior engineer" grep -qi 'senior' "$RUNNER_FILE"
 check "round 1 runner does NOT mention security persona" bash -c "! grep -qi 'security and data-integrity' '$RUNNER_FILE'"
 
 # Force round 2 by re-firing with no done signal.
 echo '{}' | bash "$HOOK" >/dev/null 2>&1
-RUNNER_FILE=$(ls .claude/claudex/*-runner.sh 2>/dev/null | head -1)
+RUNNER_FILE=$(ls .claude/arckhe-claudex/*-runner.sh 2>/dev/null | head -1)
 check "round 2 runner mentions security" grep -qi 'security' "$RUNNER_FILE"
 
 # Round 3.
 echo '{}' | bash "$HOOK" >/dev/null 2>&1
-RUNNER_FILE=$(ls .claude/claudex/*-runner.sh 2>/dev/null | head -1)
+RUNNER_FILE=$(ls .claude/arckhe-claudex/*-runner.sh 2>/dev/null | head -1)
 check "round 3 runner mentions ops or SRE" bash -c "grep -qiE 'ops|SRE' '$RUNNER_FILE'"
 rm -f PLAN.md
 
@@ -331,8 +331,8 @@ bash "$ROLLBACK" >/dev/null 2>&1
 
 section "28. Max-rounds termination delivers a summary BLOCK (not silent approve)"
 bash "$START" plan --rounds 1 "max-rounds test" >/dev/null 2>&1
-ID28=$(ls .claude/claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
-ST28=".claude/claudex/$ID28.state"
+ID28=$(ls .claude/arckhe-claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
+ST28=".claude/arckhe-claudex/$ID28.state"
 echo "# plan" > PLAN.md
 echo '{}' | bash "$HOOK" >/dev/null 2>&1   # drafting -> reviewing
 # Without mark-done and without a fresh PLAN, the next fire increments round past max
@@ -365,8 +365,8 @@ bash "$ROLLBACK" >/dev/null 2>&1
 
 section "30. last_updated_at refreshes on every state mutation"
 bash "$START" plan "last_updated test" >/dev/null 2>&1
-ID30=$(ls .claude/claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
-ST30=".claude/claudex/$ID30.state"
+ID30=$(ls .claude/arckhe-claudex/*.state 2>/dev/null | head -1 | xargs -n1 basename | sed 's/.state$//')
+ST30=".claude/arckhe-claudex/$ID30.state"
 ts_initial=$(grep '^last_updated_at:' "$ST30" | sed 's/^last_updated_at: //')
 sleep 1
 source "$PLUGIN_ROOT/scripts/state-helpers.sh"

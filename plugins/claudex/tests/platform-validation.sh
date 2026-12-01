@@ -94,11 +94,11 @@ mkdir -p .claude/claudex
 content="phase: drafting
 round: 1
 last_updated_at: 2026-04-26T00:00:00Z"
-claudex_state_write ".claude/claudex/test.state" "$content"
-check "state file created" test -f ".claude/claudex/test.state"
-phase_val=$(claudex_state_read_field ".claude/claudex/test.state" phase)
+claudex_state_write ".claude/arckhe-claudex/test.state" "$content"
+check "state file created" test -f ".claude/arckhe-claudex/test.state"
+phase_val=$(claudex_state_read_field ".claude/arckhe-claudex/test.state" phase)
 check "phase field readable" test "$phase_val" = "drafting"
-round_val=$(claudex_state_read_field ".claude/claudex/test.state" round)
+round_val=$(claudex_state_read_field ".claude/arckhe-claudex/test.state" round)
 check "round field readable" test "$round_val" = "1"
 cd - >/dev/null
 rm -rf "$TMP"
@@ -109,12 +109,12 @@ cd "$TMP"
 mkdir -p .claude/claudex
 content="phase: drafting
 last_updated_at: 2026-04-26T00:00:00Z"
-claudex_state_write ".claude/claudex/test.state" "$content"
-check "valid CAS succeeds" claudex_phase_transition ".claude/claudex/test.state" drafting reviewing
-new_phase=$(claudex_state_read_field ".claude/claudex/test.state" phase)
+claudex_state_write ".claude/arckhe-claudex/test.state" "$content"
+check "valid CAS succeeds" claudex_phase_transition ".claude/arckhe-claudex/test.state" drafting reviewing
+new_phase=$(claudex_state_read_field ".claude/arckhe-claudex/test.state" phase)
 check "phase actually changed" test "$new_phase" = "reviewing"
 # After transition, phase is "reviewing", so CAS from "drafting" should fail
-if claudex_phase_transition ".claude/claudex/test.state" drafting reviewing; then
+if claudex_phase_transition ".claude/arckhe-claudex/test.state" drafting reviewing; then
   check "stale CAS fails" false
 else
   check "stale CAS fails" true
@@ -126,11 +126,11 @@ section "9. Stale sweeper"
 TMP=$(mktemp -d)
 cd "$TMP"
 mkdir -p .claude/claudex
-touch -t 200001010000 ".claude/claudex/old.state"  # year 2000, definitely stale
-claudex_state_write ".claude/claudex/fresh.state" "phase: drafting"
+touch -t 200001010000 ".claude/arckhe-claudex/old.state"  # year 2000, definitely stale
+claudex_state_write ".claude/arckhe-claudex/fresh.state" "phase: drafting"
 CLAUDEX_STALE_MINUTES=15 claudex_sweep_stale
-check "stale state removed" bash -c '! test -f .claude/claudex/old.state'
-check "fresh state kept" test -f ".claude/claudex/fresh.state"
+check "stale state removed" bash -c '! test -f .claude/arckhe-claudex/old.state'
+check "fresh state kept" test -f ".claude/arckhe-claudex/fresh.state"
 cd - >/dev/null
 rm -rf "$TMP"
 
@@ -138,11 +138,11 @@ section "10. Lockfile + PID-alive"
 TMP=$(mktemp -d)
 cd "$TMP"
 mkdir -p .claude/claudex
-claudex_lock_write ".claude/claudex/test.lock"
-check "lock file written" test -f ".claude/claudex/test.lock"
-check "self PID is alive" claudex_lock_is_active ".claude/claudex/test.lock"
-echo "999999" > ".claude/claudex/dead.lock"  # impossibly high PID
-check "dead PID detected" bash -c "! claudex_lock_is_active .claude/claudex/dead.lock"
+claudex_lock_write ".claude/arckhe-claudex/test.lock"
+check "lock file written" test -f ".claude/arckhe-claudex/test.lock"
+check "self PID is alive" claudex_lock_is_active ".claude/arckhe-claudex/test.lock"
+echo "999999" > ".claude/arckhe-claudex/dead.lock"  # impossibly high PID
+check "dead PID detected" bash -c "! claudex_lock_is_active .claude/arckhe-claudex/dead.lock"
 cd - >/dev/null
 rm -rf "$TMP"
 

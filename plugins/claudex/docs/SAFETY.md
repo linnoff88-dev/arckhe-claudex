@@ -6,12 +6,12 @@ Read this before installing claudex. Be especially clear about what claudex DOES
 
 ### Plan mode
 
-- Creates a state file at `.claude/claudex/<review_id>.state`
-- Creates a lockfile at `.claude/claudex/<review_id>.lock`
-- Writes a runner script at `.claude/claudex/<review_id>-runner.sh`
-- Writes a prompt file at `.claude/claudex/<review_id>-prompt.txt`
-- **Creates and modifies `PLAN.md` in the project root.** This is the only file outside of `.claude/claudex/` that plan mode writes to.
-- Logs to `.claude/claudex/log`
+- Creates a state file at `.claude/arckhe-claudex/<review_id>.state`
+- Creates a lockfile at `.claude/arckhe-claudex/<review_id>.lock`
+- Writes a runner script at `.claude/arckhe-claudex/<review_id>-runner.sh`
+- Writes a prompt file at `.claude/arckhe-claudex/<review_id>-prompt.txt`
+- **Creates and modifies `PLAN.md` in the project root.** This is the only file outside of `.claude/arckhe-claudex/` that plan mode writes to.
+- Logs to `.claude/arckhe-claudex/log`
 
 ### Review mode (v1, read-only)
 
@@ -37,12 +37,12 @@ Read this before installing claudex. Be especially clear about what claudex DOES
 ## Files claudex touches (complete list)
 
 ```
-.claude/claudex/                    (created if missing)
-.claude/claudex/<review_id>.state   (per-loop state)
-.claude/claudex/<review_id>.lock    (per-loop lockfile)
-.claude/claudex/<review_id>-runner.sh    (per-loop runner)
-.claude/claudex/<review_id>-prompt.txt   (per-loop Codex prompt)
-.claude/claudex/log                 (append-only log)
+.claude/arckhe-claudex/                    (created if missing)
+.claude/arckhe-claudex/<review_id>.state   (per-loop state)
+.claude/arckhe-claudex/<review_id>.lock    (per-loop lockfile)
+.claude/arckhe-claudex/<review_id>-runner.sh    (per-loop runner)
+.claude/arckhe-claudex/<review_id>-prompt.txt   (per-loop Codex prompt)
+.claude/arckhe-claudex/log                 (append-only log)
 PLAN.md                             (plan mode only, in project root)
 reviews/review-<id>.md              (review mode only)
 reviews/proposed-fixes-<id>.md      (review mode only)
@@ -56,7 +56,7 @@ Yes, recommended:
 
 ```
 # Claudex per-loop state
-.claude/claudex/
+.claude/arckhe-claudex/
 
 # Plan mode output (decide for yourself if you want PLAN.md tracked)
 # PLAN.md
@@ -88,7 +88,7 @@ The plugin is designed to fail open. Specifically:
 - If you Ctrl-C mid-loop → the lockfile becomes stale → next `/claudex` invocation cleans it up
 - If `codex` CLI is missing → the runner script reports an error, the hook still allows exit
 
-Worst case: you might end up with a stale state file under `.claude/claudex/` that doesn't get auto-swept. To clean: run `/claudex:rollback`.
+Worst case: you might end up with a stale state file under `.claude/arckhe-claudex/` that doesn't get auto-swept. To clean: run `/claudex:rollback`.
 
 ## What claudex CANNOT recover from
 

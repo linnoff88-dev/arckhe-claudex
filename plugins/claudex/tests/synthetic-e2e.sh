@@ -75,8 +75,8 @@ section "Round 0: start-loop"
 START_OUTPUT=$(bash "$START" plan "$TOPIC" 2>&1)
 echo "$START_OUTPUT" | head -8
 check "start-loop produced output" test -n "$START_OUTPUT"
-check "state file created" bash -c "ls .claude/claudex/*.state >/dev/null"
-REVIEW_ID=$(ls .claude/claudex/*.state 2>/dev/null | head -1 | xargs basename | sed 's/.state$//')
+check "state file created" bash -c "ls .claude/arckhe-claudex/*.state >/dev/null"
+REVIEW_ID=$(ls .claude/arckhe-claudex/*.state 2>/dev/null | head -1 | xargs basename | sed 's/.state$//')
 echo "Review ID: $REVIEW_ID"
 check "review_id format valid" bash -c "[[ '$REVIEW_ID' =~ ^[0-9]{8}-[0-9]{6}-[0-9a-f]{6}$ ]]"
 
@@ -104,7 +104,7 @@ section "Round 1: fire hook (drafting -> reviewing)"
 HOOK_OUT=$(echo '{}' | bash "$HOOK" 2>/dev/null)
 echo "Hook output: $(printf '%s' "$HOOK_OUT" | head -c 80)..."
 check "hook returned block" bash -c "echo '$HOOK_OUT' | grep -q block"
-RUNNER=".claude/claudex/$REVIEW_ID-runner.sh"
+RUNNER=".claude/arckhe-claudex/$REVIEW_ID-runner.sh"
 check "runner script created" test -f "$RUNNER"
 check "runner has quoted PROMPTEOF (P1 fix)" grep -q "<<'PROMPTEOF'" "$RUNNER"
 
@@ -126,8 +126,8 @@ check "Codex output mentions plan/review topic" bash -c "echo '$CODEX_OUTPUT' | 
 #  The point here is to verify the lifecycle ends cleanly when mark-done is called.)
 section "Mark loop done (Claude's signal in production)"
 bash "$MARK_DONE" "$REVIEW_ID" >/dev/null
-PHASE=$(grep '^phase:' ".claude/claudex/$REVIEW_ID.state" | sed 's/^phase: //')
-SIGNAL=$(grep '^decision_signal:' ".claude/claudex/$REVIEW_ID.state" | sed 's/^decision_signal: //')
+PHASE=$(grep '^phase:' ".claude/arckhe-claudex/$REVIEW_ID.state" | sed 's/^phase: //')
+SIGNAL=$(grep '^decision_signal:' ".claude/arckhe-claudex/$REVIEW_ID.state" | sed 's/^decision_signal: //')
 check "phase marked done" test "$PHASE" = "done"
 check "signal set to no-material-findings" test "$SIGNAL" = "no-material-findings"
 
@@ -136,8 +136,8 @@ section "Final hook fire"
 HOOK_OUT=$(echo '{}' | bash "$HOOK" 2>/dev/null)
 echo "Final hook output: $HOOK_OUT"
 check "final hook returned approve" bash -c "echo '$HOOK_OUT' | grep -q approve"
-check "lockfile cleaned up" bash -c "! test -f .claude/claudex/$REVIEW_ID.lock"
-check "state file preserved for audit" test -f ".claude/claudex/$REVIEW_ID.state"
+check "lockfile cleaned up" bash -c "! test -f .claude/arckhe-claudex/$REVIEW_ID.lock"
+check "state file preserved for audit" test -f ".claude/arckhe-claudex/$REVIEW_ID.state"
 check "runner script cleaned up" bash -c "! test -f $RUNNER"
 
 # Verify back-to-back: another /claudex should accept.
