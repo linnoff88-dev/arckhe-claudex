@@ -222,7 +222,7 @@ Stop hook fires → check signal:
    - else                  → increment round, rotate persona, BLOCK with new round
 ```
 
-The Stop hook is fail-open everywhere. Any error returns `{"decision":"approve"}` so the user can never get trapped. Read [`docs/ARCHITECTURE.md`](plugins/arckhe-claudex/docs/ARCHITECTURE.md) for the full breakdown.
+The Stop hook is fail-open everywhere. Any error returns `{"decision":"approve"}` so the user can never get trapped. Read [`docs/ARCHITECTURE.md`](https://linnoff88-dev.github.io/arckhe-claudex/) for the full breakdown.
 
 ## Configuration
 
@@ -239,7 +239,7 @@ Each plan-mode round is one full Codex review of `PLAN.md`. In practice that's ~
 
 ## Safety
 
-The plugin is designed to fail open everywhere. You can never get trapped in a broken loop. See [`docs/SAFETY.md`](plugins/arckhe-claudex/docs/SAFETY.md) for the complete list of what claudex does and does NOT do.
+The plugin is designed to fail open everywhere. You can never get trapped in a broken loop. See [`docs/SAFETY.md`](https://linnoff88-dev.github.io/arckhe-claudex/) for the complete list of what claudex does and does NOT do.
 
 Highlights:
 
@@ -247,9 +247,9 @@ Highlights:
 
 ## Documentation
 
-- [`docs/ARCHITECTURE.md`](plugins/arckhe-claudex/docs/ARCHITECTURE.md). Full technical walkthrough. Loop lifecycle, state machine, fail-open patterns.
-- [`docs/SAFETY.md`](plugins/arckhe-claudex/docs/SAFETY.md). Explicit guarantees and non-guarantees. Read before installing.
-- [`docs/V2_DESIGN.md`](plugins/arckhe-claudex/docs/V2_DESIGN.md). Design for v2 auto-apply review mode (not built in v1).
+- [`docs/ARCHITECTURE.md`](https://linnoff88-dev.github.io/arckhe-claudex/). Full technical walkthrough. Loop lifecycle, state machine, fail-open patterns.
+- [`docs/SAFETY.md`](https://linnoff88-dev.github.io/arckhe-claudex/). Explicit guarantees and non-guarantees. Read before installing.
+- [`docs/V2_DESIGN.md`](https://linnoff88-dev.github.io/arckhe-claudex/). Design for v2 auto-apply review mode (not built in v1).
 
 ## Tests
 
